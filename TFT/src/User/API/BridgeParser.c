@@ -123,6 +123,7 @@ void bridgeThumbnailRequest(const char * filename, uint8_t dest, GUI_POINT pos, 
   thumbStream.slot = slot;
   thumbStream.pixels_received = 0;
   thumbStream.total_pixels = 0;
+  thumbStream.flash_bnum = 0;  // drop any partial page left by a canceled or timed out stream
   thumbStream.start_time = OS_GetTimeMs();
   thumbStream.done = false;
 
