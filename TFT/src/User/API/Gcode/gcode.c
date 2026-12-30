@@ -4,9 +4,17 @@
 
 REQUEST_COMMAND_INFO requestCommandInfo = {0};
 
+// bounded wait: a lost reply must not hang the menu until the screen is reset
+#define RESPONSE_WAIT_MS 8000
+
 static void waitForResponse(void)
 {
-  TASK_LOOP_WHILE(!requestCommandInfo.done);
+  uint32_t start = OS_GetTimeMs();
+
+  TASK_LOOP_WHILE(!requestCommandInfo.done && OS_GetTimeMs() - start < RESPONSE_WAIT_MS);
+
+  if (!requestCommandInfo.done)  // response lost or missed, callers take their error path
+    abortRequestCommandInfo();
 }
 
 bool requestCommandInfoIsRunning(void)
